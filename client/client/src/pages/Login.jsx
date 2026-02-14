@@ -1,0 +1,124 @@
+import React, { useState } from "react";
+import car from "../assets/car.jpg";
+import { useNavigate, Link } from "react-router-dom";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:4000/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message || "Login failed");
+      } else {
+        // ✅ ALWAYS SAVE TOKEN IN localStorage
+        localStorage.setItem("token", data.token);
+
+        // optional: user save
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      setError("Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900">
+      <div className="flex shadow-2xl rounded-2xl overflow-hidden border border-blue-900">
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col justify-center gap-6 p-12 w-[420px] bg-slate-900 text-slate-100"
+        >
+          <h1 className="text-3xl font-bold text-blue-200 text-center">
+            Welcome Back
+          </h1>
+
+          <p className="text-blue-400 text-sm text-center">
+            Login to manage your car listings
+          </p>
+
+          {error && (
+            <p className="text-red-400 text-sm text-center">{error}</p>
+          )}
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm text-blue-300">Email Address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="rounded-md p-2 bg-slate-800 border border-blue-900 outline-none focus:ring-2 focus:ring-blue-600"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-sm text-blue-300">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="rounded-md p-2 bg-slate-800 border border-blue-900 outline-none focus:ring-2 focus:ring-blue-600"
+              required
+            />
+
+            <label className="flex items-center gap-2 text-sm text-blue-400 mt-1 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="accent-blue-600"
+              />
+              Remember me
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 py-2 rounded-md bg-blue-700 hover:bg-blue-800 transition text-white font-semibold disabled:opacity-50"
+          >
+            {loading ? "Signing in..." : "Login"}
+          </button>
+
+          <p className="text-sm text-center text-blue-400">
+            Don’t have an account?{" "}
+            <Link to="/register" className="text-blue-300 hover:underline">
+              Register
+            </Link>
+          </p>
+        </form>
+
+        <div className="hidden xl:block">
+          <img
+            src={car}
+            alt="car"
+            className="h-full w-[480px] object-cover opacity-90"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
